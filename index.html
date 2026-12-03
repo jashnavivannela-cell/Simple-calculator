@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simple Calculator</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      padding: 24px; font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #e0e7ff, #f5f3ff);
+    }
+    .calculator {
+      width: min(100%, 390px); padding: 28px; background: white;
+      border-radius: 18px; box-shadow: 0 14px 40px #25245a20;
+    }
+    h1 { margin: 0 0 8px; color: #24224d; text-align: center; }
+    .subtitle { margin: 0 0 24px; color: #666; text-align: center; }
+    label { display: block; margin: 14px 0 7px; font-weight: 600; color: #333; }
+    input {
+      width: 100%; padding: 13px; border: 1px solid #c9c9d8;
+      border-radius: 9px; font-size: 17px;
+    }
+    input:focus { outline: 2px solid #7772ed; border-color: #7772ed; }
+    .buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin-top: 20px; }
+    button {
+      padding: 13px 5px; border: 0; border-radius: 9px; cursor: pointer;
+      color: white; background: #5b55d9; font-size: 19px; font-weight: 700;
+    }
+    button:hover { background: #423cb8; }
+    .result {
+      min-height: 58px; margin-top: 20px; padding: 16px;
+      border-radius: 9px; background: #f1f0ff; color: #28245f;
+      overflow-wrap: anywhere; text-align: center; font-weight: 700;
+    }
+    .error { background: #fff0f0; color: #b42318; }
+  </style>
+</head>
+<body>
+  <main class="calculator">
+    <h1>Simple Calculator</h1>
+    <p class="subtitle">Enter two numbers and choose an operation.</p>
+
+    <label for="number1">First number</label>
+    <input id="number1" type="number" step="any" placeholder="Enter first number">
+
+    <label for="number2">Second number</label>
+    <input id="number2" type="number" step="any" placeholder="Enter second number">
+
+    <div class="buttons" aria-label="Calculator operations">
+      <button type="button" data-operation="add" aria-label="Add">+</button>
+      <button type="button" data-operation="subtract" aria-label="Subtract">−</button>
+      <button type="button" data-operation="multiply" aria-label="Multiply">×</button>
+      <button type="button" data-operation="divide" aria-label="Divide">÷</button>
+    </div>
+
+    <div id="result" class="result" role="status" aria-live="polite">Result will appear here.</div>
+  </main>
+
+  <script>
+    const firstInput = document.getElementById("number1");
+    const secondInput = document.getElementById("number2");
+    const resultBox = document.getElementById("result");
+
+    // Explicit functions for the four required operations.
+    function add(a, b) { return a + b; }
+    function subtract(a, b) { return a - b; }
+    function multiply(a, b) { return a * b; }
+    function divide(a, b) { return a / b; }
+
+    function calculate(operation) {
+      const firstText = firstInput.value.trim();
+      const secondText = secondInput.value.trim();
+
+      if (firstText === "" || secondText === "") {
+        showMessage("Please enter both numbers.", true);
+        return;
+      }
+
+      const a = Number(firstText);
+      const b = Number(secondText);
+
+      if (!Number.isFinite(a) || !Number.isFinite(b)) {
+        showMessage("Please enter valid numeric values.", true);
+        return;
+      }
+
+      if (operation === "divide" && b === 0) {
+        showMessage("Cannot divide by zero. Please enter a non-zero second number.", true);
+        return;
+      }
+
+      let answer;
+      switch (operation) {
+        case "add": answer = add(a, b); break;
+        case "subtract": answer = subtract(a, b); break;
+        case "multiply": answer = multiply(a, b); break;
+        case "divide": answer = divide(a, b); break;
+        default: showMessage("Please choose a valid operation.", true); return;
+      }
+
+      showMessage("Result: " + answer, false);
+    }
+
+    function showMessage(message, isError) {
+      resultBox.textContent = message;
+      resultBox.classList.toggle("error", isError);
+    }
+
+    document.querySelectorAll("button[data-operation]").forEach((button) => {
+      button.addEventListener("click", () => calculate(button.dataset.operation));
+    });
+  </script>
+</body>
+</html>
